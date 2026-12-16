@@ -149,6 +149,11 @@ def main():
         "failed_hs; only those applicable for the transport)",
     )
     args = parser.parse_args()
+    if args.kind:
+        # tcp_hs is an alias; plot each kind once
+        args.kind = list(
+            dict.fromkeys("conn_hs" if kind == "tcp_hs" else kind for kind in args.kind)
+        )
 
     # initialize graph
     ax = init_plot(args.title)
