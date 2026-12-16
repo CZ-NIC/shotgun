@@ -94,6 +94,9 @@ def plot(ax, data, label, eval_func, min_timespan=0, color=None):
 
 
 def plot_selected_kinds(ax, stats_periodic, name, kinds):
+    # plot() omits the last record
+    if len(stats_periodic) < 2:
+        raise RuntimeError(f"At least 2 stats_periodic records needed to plot {name!r}")
     for kind in kinds:
         label_template, color_cycle, eval_func = KIND_SPECS[kind]
         try:
