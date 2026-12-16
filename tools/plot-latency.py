@@ -24,7 +24,7 @@ import mplhlpr.styles
 
 import _plot_common as pc
 
-MIN_X = 1
+MIN_X = 0.1
 MAX_X = 100
 
 
@@ -269,7 +269,7 @@ def parse_args():
     return args
 
 
-def aggregate_group(args, name, group_data, ax, min_x):
+def aggregate_group(args, name, group_data, ax):
     """
     Plot the average X at each latency bucket boundary and, for multiple
     runs, fill the area between the minimum and maximum X. All runs must
@@ -313,16 +313,6 @@ def aggregate_group(args, name, group_data, ax, min_x):
     else:
         marker = ""
 
-    last_pct = 0
-    if len(group_data) > 1:
-        # include all positive X of the average and filled area edges
-        last_pct = min(
-            (x for x in group_xmin + group_xmax + group_xavg if x > 0), default=0
-        )
-    elif len(group_xavg) >= 2:
-        last_pct = group_xavg[-2]
-    min_x = last_pct if 0 < last_pct < min_x else min_x
-    ax.set_xlim(left=min_x, right=MAX_X)
     (line,) = ax.plot(
         group_xavg, group_y, lw=2, label=label, marker=marker, linestyle=linestyle
     )
@@ -347,7 +337,6 @@ def main():
 
     groups = collections.defaultdict(list)
     ax = init_plot(args.title)
-    min_x = MIN_X
 
     for json_file in args.json_file:
         logging.info("processing %s", json_file)
@@ -362,7 +351,8 @@ def main():
             groups[name].append([header, stats_sum, stats_periodic])
 
     for name, group_data in groups.items():
-        aggregate_group(args, name, group_data, ax, min_x)
+        aggregate_group(args, name, group_data, ax)
+    ax.set_xlim(left=MIN_X, right=MAX_X)
 
     plt.legend()
     hide_overlapping_ticklabels(ax)
