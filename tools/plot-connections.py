@@ -53,6 +53,14 @@ KIND_SPECS = {
     ),
 }
 
+# conn_info contains only fields applicable to its type, see dnssim.c
+DEFAULT_KINDS = {
+    "udp": ["active"],
+    "tcp": ["active", "conn_hs", "failed_hs"],
+    "tls_conn": ["active", "conn_hs", "tls_resumed", "failed_hs"],
+    "quic_conn": ["active", "conn_hs", "tls_resumed", "failed_hs"],
+}
+
 
 def init_plot(title):
     _, ax = plt.subplots()
@@ -86,6 +94,9 @@ def plot(ax, data, label, eval_func, min_timespan=0, color=None):
 
 
 def plot_selected_kinds(ax, stats_periodic, name, kinds):
+    # plot() omits the last record
+    if len(stats_periodic) < 2:
+        raise RuntimeError(f"At least 2 stats_periodic records needed to plot {name!r}")
     for kind in kinds:
         label_template, color_cycle, eval_func = KIND_SPECS[kind]
         try:
@@ -137,10 +148,15 @@ def main():
             "tls_resumed",
             "failed_hs",
         ],
-        default=["active", "conn_hs", "tls_resumed", "failed_hs"],
-        help="Which data should be rendered",
+        help="Which data should be rendered (default: active, conn_hs, tls_resumed, "
+        "failed_hs; only those applicable for the transport)",
     )
     args = parser.parse_args()
+    if args.kind:
+        # tcp_hs is an alias; plot each kind once
+        args.kind = list(
+            dict.fromkeys("conn_hs" if kind == "tcp_hs" else kind for kind in args.kind)
+        )
 
     # initialize graph
     ax = init_plot(args.title)
@@ -155,7 +171,8 @@ def main():
 
         name = os.path.splitext(os.path.basename(os.path.normpath(json_path)))[0]
 
-        plot_selected_kinds(ax, stats_periodic, name, args.kind)
+        kinds = args.kind or DEFAULT_KINDS[stats_sum["conn_info"]["type"]]
+        plot_selected_kinds(ax, stats_periodic, name, kinds)
 
     # set axis boundaries
     ax.set_xlim(xmin=0)
