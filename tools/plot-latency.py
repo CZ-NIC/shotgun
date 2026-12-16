@@ -102,6 +102,13 @@ def get_percentile_latency(latency_data, percentile):
 
 
 def get_xy_from_histogram(latency_histogram):
+    """
+    Return X and Y coordinates:
+    - start at (100 %, 0)
+    - at each latency bucket boundary Y, X is the percentage of recorded
+      latencies at or above Y
+    - end with the additional point (0 %, timeout)
+    """
     boundaries, counts = latency_histogram
 
     count_sum = sum(counts)
@@ -263,50 +270,67 @@ def parse_args():
 
 
 def aggregate_group(args, name, group_data, ax, min_x):
+    """
+    Plot the average X at each latency bucket boundary and, for multiple
+    runs, fill the area between the minimum and maximum X. All runs must
+    use the same latency bucket boundaries and timeout.
+    """
     pos_inf = float("inf")
     neg_inf = float("-inf")
-    group_x = []  # we use the same X coordinates for all runs
-    group_ymin = []
-    group_ymax = []
-    group_ysum = []
+    group_y = []
+    group_xmin = []
+    group_xmax = []
+    group_xsum = []
     for run_data in group_data:
         latency, qps = merge_latency(run_data, args.since, args.until)
         label = f"{name} ({pc.siname(qps)} QPS)"
-        group_x, run_y = get_xy_from_histogram(latency)
+        run_x, group_y = get_xy_from_histogram(latency)
         if len(group_data) == 1:  # no reason to compute aggregate values
-            group_ysum = run_y
+            group_xsum = run_x
             break
-        group_ysum = [
+        group_xsum = [
             old + new
-            for old, new in itertools.zip_longest(group_ysum, run_y, fillvalue=0)
+            for old, new in itertools.zip_longest(group_xsum, run_x, fillvalue=0)
         ]
-        group_ymin = [
+        group_xmin = [
             min(old, new)
-            for old, new in itertools.zip_longest(group_ymin, run_y, fillvalue=pos_inf)
+            for old, new in itertools.zip_longest(group_xmin, run_x, fillvalue=pos_inf)
         ]
-        group_ymax = [
+        group_xmax = [
             max(old, new)
-            for old, new in itertools.zip_longest(group_ymax, run_y, fillvalue=neg_inf)
+            for old, new in itertools.zip_longest(group_xmax, run_x, fillvalue=neg_inf)
         ]
     if len(group_data) > 1:
-        group_yavg = [ysum / len(group_data) for ysum in group_ysum]
-        ax.fill_between(group_x, group_ymin, group_ymax, alpha=0.2)
+        group_xavg = [xsum / len(group_data) for xsum in group_xsum]
     else:
-        group_yavg = group_ysum
+        group_xavg = group_xsum
     linestyle = "solid"
     for name_re, style in args.linestyle.items():
         if name_re.search(name):
             linestyle = style
-    if len(group_x) < 15:
+    if len(group_y) < 15:
         marker = "o"
     else:
         marker = ""
 
-    if len(group_x) >= 2:
-        last_pct = group_x[-2]
-        min_x = last_pct if 0 < last_pct < min_x else min_x
+    last_pct = 0
+    if len(group_data) > 1:
+        # include all positive X of the average and filled area edges
+        last_pct = min(
+            (x for x in group_xmin + group_xmax + group_xavg if x > 0), default=0
+        )
+    elif len(group_xavg) >= 2:
+        last_pct = group_xavg[-2]
+    min_x = last_pct if 0 < last_pct < min_x else min_x
     ax.set_xlim(left=min_x, right=MAX_X)
-    ax.plot(group_x, group_yavg, lw=2, label=label, marker=marker, linestyle=linestyle)
+    (line,) = ax.plot(
+        group_xavg, group_y, lw=2, label=label, marker=marker, linestyle=linestyle
+    )
+    if len(group_data) > 1:
+        # fill colors cycle independently of line colors
+        ax.fill_betweenx(
+            group_y, group_xmin, group_xmax, alpha=0.2, facecolor=line.get_color()
+        )
 
 
 def main():
