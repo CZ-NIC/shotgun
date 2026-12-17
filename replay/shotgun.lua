@@ -124,7 +124,7 @@ local function send_thread_main(thr)
 		"{ ",
 		'"runid": "', tonumber(run_id), '",',
 		'"type": "header",',
-		'"schema_version":', '"20221207"', ',',
+		'"schema_version":', '"20260901"', ',',
 		'"generator": "shotgun",',
 		'"generator_version": "', tonumber(generator_version), '",',
 		'"generator_params": ', generator_params_json, ',',

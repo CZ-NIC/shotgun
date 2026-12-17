@@ -2,7 +2,7 @@ import json
 import math
 from itertools import cycle
 
-SUPPORTED_SCHEMA_VERSION = "20221207"
+SUPPORTED_SCHEMA_VERSION = "20260901"
 
 RCODES = {
     0: "NOERROR",

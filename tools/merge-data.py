@@ -7,7 +7,7 @@ import os
 import sys
 import traceback
 
-SUPPORTED_SCHEMA_VERSION = "20221207"
+SUPPORTED_SCHEMA_VERSION = "20260901"
 DEFAULT_FILENAME = "shotgun-all.json"
 
 
