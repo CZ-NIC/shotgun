@@ -22,6 +22,11 @@ import _plot_common as pc
 RCODE_NUMBERS = {name: number for number, name in pc.RCODES.items()}
 
 
+def by_rcode_number(rcodes):
+    """Stable order; iteration order of a set of str depends on PYTHONHASHSEED."""
+    return sorted(rcodes, key=lambda rcode: (RCODE_NUMBERS.get(rcode, math.inf), rcode))
+
+
 def rcode_type(value):
     if isinstance(value, int) or (isinstance(value, str) and value.isdigit()):
         int_val = int(value)
@@ -258,7 +263,7 @@ def process_file(json_path, json_color, args, ax):
         else:
             # single JSON - different color for each RCODE
             cur_rcode_colors = pc.RCODE_COLORS
-        for rcode in draw_rcodes:
+        for rcode in by_rcode_number(draw_rcodes):
 
             # a whole RCODE name as mathtext marker is unreadable
             symbol = pc.RCODE_MARKERS.get(rcode, RCODE_NUMBERS.get(rcode, rcode))
@@ -279,7 +284,7 @@ def process_file(json_path, json_color, args, ax):
     if sum_rcodes:
         eval_func = rcode_rate(sum_rcodes)
 
-        sum_label = " ".join(sum_rcodes)
+        sum_label = " ".join(by_rcode_number(sum_rcodes))
         plot_response_rate(
             ax,
             stats_periodic,
