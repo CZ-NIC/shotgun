@@ -262,11 +262,13 @@ def process_file(json_path, json_color, args, ax):
             cur_rcode_colors = collections.defaultdict(lambda: json_color)
         else:
             # single JSON - different color for each RCODE
-            cur_rcode_colors = pc.RCODE_COLORS
+            cur_rcode_colors = collections.defaultdict(
+                lambda: pc.RCODE_COLORS["OTHER"], pc.RCODE_COLORS
+            )
         for rcode in by_rcode_number(draw_rcodes):
 
             # a whole RCODE name as mathtext marker is unreadable
-            symbol = pc.RCODE_MARKERS.get(rcode, RCODE_NUMBERS.get(rcode, rcode))
+            symbol = pc.RCODE_MARKERS.get(rcode, RCODE_NUMBERS.get(rcode, "?"))
             eval_func = rcode_rate(rcode)
             rcode_label = f"{label} {rcode}"
 
