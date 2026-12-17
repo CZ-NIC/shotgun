@@ -273,7 +273,8 @@ def aggregate_group(args, name, group_data, ax):
     """
     Plot the average X at each latency bucket boundary and, for multiple
     runs, fill the area between the minimum and maximum X. All runs must
-    use the same latency bucket boundaries and timeout.
+    use the same latency bucket boundaries and timeout. Draw each bucket
+    at its lower latency boundary.
     """
     pos_inf = float("inf")
     neg_inf = float("-inf")
@@ -314,12 +315,24 @@ def aggregate_group(args, name, group_data, ax):
         marker = ""
 
     (line,) = ax.plot(
-        group_xavg, group_y, lw=2, label=label, marker=marker, linestyle=linestyle
+        group_xavg,
+        group_y,
+        lw=2,
+        label=label,
+        marker=marker,
+        linestyle=linestyle,
+        drawstyle="steps-post",
     )
     if len(group_data) > 1:
         # fill colors cycle independently of line colors
+        # fill_betweenx steps along Y, so "pre" matches steps-post along X
         ax.fill_betweenx(
-            group_y, group_xmin, group_xmax, alpha=0.2, facecolor=line.get_color()
+            group_y,
+            group_xmin,
+            group_xmax,
+            step="pre",
+            alpha=0.2,
+            facecolor=line.get_color(),
         )
 
 
