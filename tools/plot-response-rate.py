@@ -19,6 +19,8 @@ import matplotlib.pyplot as plt
 import mplhlpr.styles
 import _plot_common as pc
 
+RCODE_NUMBERS = {name: number for number, name in pc.RCODES.items()}
+
 
 def rcode_type(value):
     if isinstance(value, int) or (isinstance(value, str) and value.isdigit()):
@@ -258,7 +260,8 @@ def process_file(json_path, json_color, args, ax):
             cur_rcode_colors = pc.RCODE_COLORS
         for rcode in draw_rcodes:
 
-            symbol = pc.RCODE_MARKERS.get(rcode, rcode)
+            # a whole RCODE name as mathtext marker is unreadable
+            symbol = pc.RCODE_MARKERS.get(rcode, RCODE_NUMBERS.get(rcode, rcode))
             eval_func = rcode_rate(rcode)
             rcode_label = f"{label} {rcode}"
 
