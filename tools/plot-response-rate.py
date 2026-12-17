@@ -32,7 +32,8 @@ def rcode_type(value):
             return upper_value
 
     raise argparse.ArgumentTypeError(
-        f"unsupported RCODE {value!r} (supported: {', '.join(sorted(pc.RCODES))})"
+        f"unsupported RCODE {value!r} "
+        f"(supported: {', '.join(pc.RCODES.values())} or their numbers)"
     )
 
 
